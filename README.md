@@ -13,6 +13,10 @@ biweekly payroll with withholding, rent, an equipment loan amortized into princi
 monthly depreciation against a contra account, owner draws, a reversed duplicate bill and a
 month-end close.
 
+## Why this exists
+
+Ledgerbook isn't based on a work problem. I built it to go deeper on Django, Django REST Framework and double-entry bookkeeping; I haven't used Django or DRF in production. The domain sits next to the payments and billing work I do at Digital Anarchy, so it was a way to learn a new framework on a problem where I could judge the results.
+
 > **How this was built:** the code, tests and docs in this repository were written by AI coding
 > agents (Claude), working from my direction on scope, design and review. I chose the domain and
 > design constraints and checked the results; I did not hand-write the code.
