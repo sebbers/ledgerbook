@@ -1,0 +1,11 @@
+{% extends "ledger/base.html" %}
+{% block title %}{{ account.code }} {{ account.name }}{% endblock %}
+{% block content %}
+<h1>{{ account.code }} · {{ account.name }}</h1>
+<p class="sub">{{ account.get_type_display }}, {{ account.normal_balance }}-normal{% if account.is_contra %} (contra){% endif %}. Running balance is a SQL window function over all history.</p>
+<form class="filters" hx-get="{% url 'account-detail' account.code %}" hx-target="#ledger" hx-push-url="true" hx-trigger="change">
+  <label>From <input type="date" name="start" value="{{ start|date:'Y-m-d' }}"></label>
+  <label>To <input type="date" name="end" value="{{ end|date:'Y-m-d' }}"></label>
+</form>
+<div id="ledger">{% include "ledger/_account_ledger.html" %}</div>
+{% endblock %}

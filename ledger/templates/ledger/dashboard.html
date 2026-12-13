@@ -1,0 +1,33 @@
+{% extends "ledger/base.html" %}{% load ledger_tags %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1>Overview</h1>
+<p class="sub">Year to date through {{ as_of }}.
+  {% if closed_through %}<span class="pill">Closed through {{ closed_through }}</span>{% else %}<span class="pill warn">No periods closed</span>{% endif %}</p>
+<div class="grid">
+  <div class="card stat"><div class="label">Cash</div><div class="value">{{ cash|money }}</div></div>
+  <div class="card stat"><div class="label">Receivables</div><div class="value">{{ receivables|money }}</div></div>
+  <div class="card stat"><div class="label">Payables</div><div class="value">{{ payables|money }}</div></div>
+  <div class="card stat"><div class="label">Net income YTD</div><div class="value {% if net_income < 0 %}neg{% endif %}">{{ net_income|money }}</div></div>
+</div>
+<h2>Income vs expenses by month</h2>
+<div class="card">
+  <div class="bars">
+    {% for m in months %}
+      <span class="muted">{{ m.month|date:"M" }}</span>
+      <div><div class="bar in" style="width:{{ m.income_cents|pct:scale }}%" title="Income {{ m.income_cents|money }}"></div>
+           <div class="bar out" style="width:{{ m.expense_cents|pct:scale }}%" title="Expenses {{ m.expense_cents|money }}"></div></div>
+      <span class="num {% if m.net_cents < 0 %}neg{% endif %}" style="text-align:right">{{ m.net_cents|money }}</span>
+    {% endfor %}
+  </div>
+  <p class="muted" style="margin:10px 0 0;font-size:13px"><span class="pill">top bar: income</span> <span class="pill warn">bottom bar: expenses</span> · right column: net</p>
+</div>
+<h2>Recent entries</h2>
+<div class="table-wrap"><table>
+  <tr><th>Date</th><th>#</th><th>Memo</th><th>Reference</th></tr>
+  {% for e in recent %}
+  <tr><td>{{ e.entry_date }}</td><td><a href="{% url 'entry-detail' e.pk %}">{{ e.pk }}</a></td><td>{{ e.memo }}</td><td class="muted">{{ e.reference }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">No entries yet. Run <code>python manage.py seed_demo</code>.</td></tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

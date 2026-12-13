@@ -1,0 +1,37 @@
+{% extends "ledger/base.html" %}{% load ledger_tags %}
+{% block title %}Entry #{{ entry.pk }}{% endblock %}
+{% block content %}
+<h1>Entry #{{ entry.pk }} <span class="muted" style="font-weight:400">· {{ entry.entry_date }}</span></h1>
+<p class="sub">{{ entry.memo }}{% if entry.reference %} · {{ entry.reference }}{% endif %}<br>
+  Posted {{ entry.posted_at|date:"Y-m-d H:i" }} by {{ entry.posted_by }} · idempotency key <code>{{ entry.idempotency_key }}</code></p>
+{% if entry.reverses %}<div class="flash success">This entry reverses <a href="{% url 'entry-detail' entry.reverses.pk %}">#{{ entry.reverses.pk }}</a>.</div>{% endif %}
+{% if entry.reversed_by %}<div class="flash error">Reversed by <a href="{% url 'entry-detail' entry.reversed_by.pk %}">#{{ entry.reversed_by.pk }}</a>.</div>{% endif %}
+<div class="table-wrap"><table>
+  <tr><th>Account</th><th>Line memo</th><th class="num">Debit</th><th class="num">Credit</th></tr>
+  {% for ln in lines %}
+  <tr><td><a href="{% url 'account-detail' ln.account.code %}">{{ ln.account.code }}</a> {{ ln.account.name }}</td><td class="muted">{{ ln.memo }}</td>
+      <td class="num">{% if ln.debit_cents %}{{ ln.debit_cents|money }}{% endif %}</td>
+      <td class="num">{% if ln.credit_cents %}{{ ln.credit_cents|money }}{% endif %}</td></tr>
+  {% endfor %}
+  <tr class="total"><td>Total</td><td></td><td class="num">{{ total|money }}</td><td class="num">{{ total|money }}</td></tr>
+</table></div>
+
+{% if not entry.reversed_by and not entry.reverses %}
+<h2>Reverse this entry</h2>
+<div class="card">
+  <form hx-post="{% url 'entry-reverse' entry.pk %}" hx-target="#reverse-result" class="filters" style="margin:0">
+    <label>Reversal date <input type="date" name="entry_date" value="{{ today|date:'Y-m-d' }}" required></label>
+    <label>Memo <input name="memo" placeholder="Reversal of #{{ entry.pk }}"></label>
+    <button>Post reversing entry</button>
+  </form>
+  <p class="muted" style="margin:8px 0 0;font-size:13px">Posts a mirror-image entry; this one stays untouched.{% if closed_through %} Books are closed through {{ closed_through }}, so the reversal must be dated after that.{% endif %}</p>
+  <div id="reverse-result"></div>
+</div>
+{% endif %}
+
+<h2>Audit trail</h2>
+<div class="table-wrap"><table>
+  <tr><th>When</th><th>Actor</th><th>Action</th><th>Data</th></tr>
+  {% for ev in audit %}<tr><td>{{ ev.occurred_at|date:"Y-m-d H:i:s" }}</td><td>{{ ev.actor }}</td><td>{{ ev.action }}</td><td class="muted" style="font-size:13px"><code>{{ ev.data }}</code></td></tr>{% endfor %}
+</table></div>
+{% endblock %}

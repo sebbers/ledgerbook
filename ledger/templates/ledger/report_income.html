@@ -1,0 +1,9 @@
+{% extends "ledger/base.html" %}
+{% block title %}Profit & loss{% endblock %}
+{% block content %}{% include "ledger/_report_tabs.html" %}
+<form class="filters" hx-get="{% url 'report-pl' %}" hx-target="#report" hx-push-url="true" hx-trigger="change">
+  <label>From <input type="date" name="start" value="{{ start|date:'Y-m-d' }}"></label>
+  <label>To <input type="date" name="end" value="{{ end|date:'Y-m-d' }}"></label>
+</form>
+<div id="report">{% include "ledger/_income_statement.html" %}</div>
+{% endblock %}

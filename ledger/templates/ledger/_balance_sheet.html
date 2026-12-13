@@ -1,0 +1,16 @@
+{% load ledger_tags %}
+<p class="sub">As of {{ bs.as_of }} ·
+  {% if bs.balanced %}<span class="pill">Assets = Liabilities + Equity</span>{% else %}<span class="pill neg">Out of balance</span>{% endif %}</p>
+<div class="table-wrap"><table>
+  <tr><th>Account</th><th class="num">Amount</th></tr>
+  <tr class="subtotal"><td>Assets</td><td></td></tr>
+  {% for r in bs.assets.rows %}<tr><td>{{ r.code }} {{ r.name }}</td><td class="num">{{ r.amount_cents|money }}</td></tr>{% endfor %}
+  <tr class="total"><td>Total assets</td><td class="num">{{ bs.assets.total_cents|money }}</td></tr>
+  <tr class="subtotal"><td>Liabilities</td><td></td></tr>
+  {% for r in bs.liabilities.rows %}<tr><td>{{ r.code }} {{ r.name }}</td><td class="num">{{ r.amount_cents|money }}</td></tr>{% endfor %}
+  <tr class="subtotal"><td>Total liabilities</td><td class="num">{{ bs.liabilities.total_cents|money }}</td></tr>
+  <tr class="subtotal"><td>Equity</td><td></td></tr>
+  {% for r in bs.equity.rows %}<tr><td>{{ r.code }} {{ r.name }}</td><td class="num">{{ r.amount_cents|money }}</td></tr>{% endfor %}
+  <tr class="subtotal"><td>Total equity</td><td class="num">{{ bs.equity.total_cents|money }}</td></tr>
+  <tr class="total"><td>Total liabilities and equity</td><td class="num">{{ bs.liabilities_and_equity_cents|money }}</td></tr>
+</table></div>

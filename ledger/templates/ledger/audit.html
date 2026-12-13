@@ -1,0 +1,19 @@
+{% extends "ledger/base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<p class="sub">Append-only: a Postgres trigger rejects UPDATE and DELETE on this table.</p>
+<div class="table-wrap"><table>
+  <tr><th>When</th><th>Actor</th><th>Action</th><th>Object</th><th>Data</th></tr>
+  {% for ev in page %}
+  <tr><td style="white-space:nowrap">{{ ev.occurred_at|date:"Y-m-d H:i:s" }}</td><td>{{ ev.actor }}</td><td>{{ ev.action }}</td>
+      <td>{% if ev.object_type == 'entry' %}<a href="{% url 'entry-detail' ev.object_id %}">entry #{{ ev.object_id }}</a>{% else %}{{ ev.object_type }} #{{ ev.object_id }}{% endif %}</td>
+      <td class="muted" style="font-size:13px"><code>{{ ev.data }}</code></td></tr>
+  {% endfor %}
+</table></div>
+<div class="pager">
+  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">← Newer</a>{% endif %}
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Older →</a>{% endif %}
+</div>
+{% endblock %}

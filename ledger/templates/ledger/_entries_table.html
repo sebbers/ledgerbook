@@ -1,0 +1,20 @@
+{% load ledger_tags %}
+<div class="table-wrap"><table>
+  <tr><th>Date</th><th>#</th><th>Memo</th><th>Lines</th><th class="num">Amount</th><th></th></tr>
+  {% for e in page %}
+  <tr>
+    <td>{{ e.entry_date }}</td>
+    <td><a href="{% url 'entry-detail' e.pk %}">{{ e.pk }}</a></td>
+    <td>{{ e.memo }}{% if e.reference %} <span class="muted">· {{ e.reference }}</span>{% endif %}</td>
+    <td class="muted" style="font-size:13px">{% for ln in e.lines.all %}{{ ln.account.code }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    <td class="num">{{ e.total_cents|money }}</td>
+    <td>{% if e.reverses_id %}<span class="pill warn">reversal</span>{% endif %}{% if e.reversed_by %}<span class="pill neg">reversed</span>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="6" class="muted">No entries match.</td></tr>
+  {% endfor %}
+</table></div>
+<div class="pager">
+  {% if page.has_previous %}<a href="#" hx-get="?start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}&q={{ q|urlencode }}&page={{ page.previous_page_number }}" hx-target="#entries" hx-push-url="true">← Newer</a>{% endif %}
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }} · {{ page.paginator.count }} entries</span>
+  {% if page.has_next %}<a href="#" hx-get="?start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}&q={{ q|urlencode }}&page={{ page.next_page_number }}" hx-target="#entries" hx-push-url="true">Older →</a>{% endif %}
+</div>

@@ -1,0 +1,13 @@
+{% load ledger_tags %}
+<div class="table-wrap"><table>
+  <tr><th>Date</th><th>Entry</th><th>Memo</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr>
+  <tr class="subtotal"><td>{{ start }}</td><td></td><td>Opening balance</td><td></td><td></td><td class="num">{{ ledger.opening_cents|money }}</td></tr>
+  {% for r in ledger.rows %}
+  <tr><td>{{ r.entry_date }}</td><td><a href="{% url 'entry-detail' r.entry_id %}">#{{ r.entry_id }}</a></td><td>{{ r.memo }}</td>
+      <td class="num">{% if r.debit_cents %}{{ r.debit_cents|money }}{% endif %}</td>
+      <td class="num">{% if r.credit_cents %}{{ r.credit_cents|money }}{% endif %}</td>
+      <td class="num">{{ r.balance_cents|money }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="muted">No postings in this range.</td></tr>
+  {% endfor %}
+  <tr class="total"><td>{{ end }}</td><td></td><td>Closing balance</td><td></td><td></td><td class="num">{{ ledger.closing_cents|money }}</td></tr>
+</table></div>

@@ -1,0 +1,12 @@
+{% load ledger_tags %}
+<p class="sub">As of {{ tb.as_of }} ·
+  {% if tb.balanced %}<span class="pill">Debits = Credits</span>{% else %}<span class="pill neg">Out of balance</span>{% endif %}</p>
+<div class="table-wrap"><table>
+  <tr><th>Account</th><th>Type</th><th class="num">Debit</th><th class="num">Credit</th></tr>
+  {% for r in tb.rows %}
+  <tr><td><a href="{% url 'account-detail' r.code %}">{{ r.code }}</a> {{ r.name }}</td><td class="muted">{{ r.type }}</td>
+      <td class="num">{% if r.debit_cents %}{{ r.debit_cents|money }}{% endif %}</td>
+      <td class="num">{% if r.credit_cents %}{{ r.credit_cents|money }}{% endif %}</td></tr>
+  {% endfor %}
+  <tr class="total"><td>Total</td><td></td><td class="num">{{ tb.total_debits|money }}</td><td class="num">{{ tb.total_credits|money }}</td></tr>
+</table></div>

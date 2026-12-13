@@ -1,0 +1,75 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Ledgerbook{% endblock %} · Ledgerbook</title>
+  <script src="{% static 'ledger/htmx.min.js' %}" defer></script>
+  <style>
+    :root { --ink:#1d2430; --muted:#677284; --line:#e3e6eb; --bg:#f7f8fa; --card:#fff;
+            --accent:#24615a; --accent-soft:#e3f0ee; --neg:#a03a2c; --warn:#8a5a00; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+    a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+    header { background:var(--ink); color:#fff; }
+    header .wrap { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+    header a { color:#cfd6e0; } header a.on, header a:hover { color:#fff; text-decoration:none; }
+    header .brand { font-weight:700; color:#fff; letter-spacing:.02em; margin-right:12px; }
+    header .spacer { flex:1; }
+    .wrap { max-width:1100px; margin:0 auto; padding:14px 16px; }
+    h1 { font-size:22px; margin:8px 0 4px; } h2 { font-size:17px; margin:24px 0 8px; }
+    .sub { color:var(--muted); margin:0 0 16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+    .stat .label { color:var(--muted); font-size:13px; } .stat .value { font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; }
+    table { width:100%; border-collapse:collapse; background:var(--card); }
+    th, td { padding:7px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; }
+    td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    tr.total td { font-weight:600; border-top:2px solid var(--ink); }
+    tr.subtotal td { font-weight:600; background:#fafbfc; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; }
+    .table-wrap table { border:0; }
+    form.filters { display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin:0 0 14px; }
+    label { font-size:13px; color:var(--muted); display:flex; flex-direction:column; gap:3px; }
+    input, button, select { font:inherit; padding:6px 9px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+    button { background:var(--accent); color:#fff; border-color:var(--accent); cursor:pointer; }
+    button.secondary { background:#fff; color:var(--accent); }
+    .pill { display:inline-block; font-size:12px; padding:1px 8px; border-radius:99px; background:var(--accent-soft); color:var(--accent); }
+    .pill.warn { background:#fdf1dc; color:var(--warn); } .pill.neg { background:#f8e3e0; color:var(--neg); }
+    .muted { color:var(--muted); } .neg { color:var(--neg); }
+    .tabs { display:flex; gap:4px; margin:4px 0 16px; border-bottom:1px solid var(--line); }
+    .tabs a { padding:8px 14px; color:var(--muted); border-bottom:2px solid transparent; }
+    .tabs a.on { color:var(--ink); border-color:var(--accent); font-weight:600; }
+    .flash { padding:10px 14px; border-radius:6px; margin:0 0 12px; }
+    .flash.success { background:var(--accent-soft); } .flash.error { background:#f8e3e0; color:var(--neg); }
+    .bars { display:grid; grid-template-columns:44px 1fr 90px; gap:4px 10px; align-items:center; font-size:13px; }
+    .bar { height:9px; border-radius:3px; } .bar.in { background:var(--accent); } .bar.out { background:#c9cfd8; margin-top:2px; }
+    .pager { display:flex; gap:12px; align-items:center; margin:12px 0; }
+    .htmx-request { opacity:.55; transition:opacity .15s; }
+    @media (max-width:640px){ header .wrap { gap:12px; } .stat .value { font-size:18px; } }
+  </style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="{% url 'dashboard' %}">Ledgerbook</a>
+  {% with n=request.resolver_match.url_name %}
+  <a href="{% url 'dashboard' %}" class="{% if n == 'dashboard' %}on{% endif %}">Overview</a>
+  <a href="{% url 'accounts' %}" class="{% if n == 'accounts' or n == 'account-detail' %}on{% endif %}">Accounts</a>
+  <a href="{% url 'entries' %}" class="{% if n == 'entries' or n == 'entry-detail' %}on{% endif %}">Journal</a>
+  <a href="{% url 'report-pl' %}" class="{% if n|slice:':7' == 'report-' %}on{% endif %}">Reports</a>
+  <a href="{% url 'periods' %}" class="{% if n == 'periods' %}on{% endif %}">Close</a>
+  <a href="{% url 'audit' %}" class="{% if n == 'audit' %}on{% endif %}">Audit log</a>
+  {% endwith %}
+  <span class="spacer"></span>
+  {% if user.is_authenticated %}
+  <form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}
+    <button class="secondary" style="padding:3px 10px">Sign out {{ user.username }}</button></form>
+  {% endif %}
+</div></header>
+<main class="wrap" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

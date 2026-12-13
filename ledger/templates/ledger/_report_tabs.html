@@ -1,0 +1,6 @@
+<h1>Reports</h1>
+<nav class="tabs">
+  <a href="{% url 'report-pl' %}" class="{% if tab == 'pl' %}on{% endif %}">Profit &amp; loss</a>
+  <a href="{% url 'report-bs' %}" class="{% if tab == 'bs' %}on{% endif %}">Balance sheet</a>
+  <a href="{% url 'report-tb' %}" class="{% if tab == 'tb' %}on{% endif %}">Trial balance</a>
+</nav>

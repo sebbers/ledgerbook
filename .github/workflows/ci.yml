@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ledgerbook
+          POSTGRES_PASSWORD: ledgerbook
+          POSTGRES_DB: ledgerbook
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ledgerbook"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Type check
+        run: uv run mypy .
+      - name: Migrations are up to date
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: Tests
+        run: uv run pytest --create-db --cov --cov-report=term --cov-fail-under=95
+      - name: Seed smoke test
+        run: |
+          uv run python manage.py migrate
+          uv run python manage.py seed_demo
+          uv run python manage.py seed_demo  # second run must replay, not duplicate

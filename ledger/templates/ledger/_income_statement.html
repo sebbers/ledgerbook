@@ -1,0 +1,12 @@
+{% load ledger_tags %}
+<p class="sub">{{ pl.start }} to {{ pl.end }}</p>
+<div class="table-wrap"><table>
+  <tr><th>Account</th><th class="num">Amount</th></tr>
+  <tr class="subtotal"><td>Income</td><td></td></tr>
+  {% for r in pl.income.rows %}<tr><td>{{ r.code }} {{ r.name }}</td><td class="num">{{ r.amount_cents|money }}</td></tr>{% endfor %}
+  <tr class="subtotal"><td>Total income</td><td class="num">{{ pl.income.total_cents|money }}</td></tr>
+  <tr class="subtotal"><td>Expenses</td><td></td></tr>
+  {% for r in pl.expense.rows %}<tr><td>{{ r.code }} {{ r.name }}</td><td class="num">{{ r.amount_cents|money }}</td></tr>{% endfor %}
+  <tr class="subtotal"><td>Total expenses</td><td class="num">{{ pl.expense.total_cents|money }}</td></tr>
+  <tr class="total"><td>Net income</td><td class="num {% if pl.net_income_cents < 0 %}neg{% endif %}">{{ pl.net_income_cents|money }}</td></tr>
+</table></div>

@@ -1,0 +1,20 @@
+{% extends "ledger/base.html" %}
+{% block title %}Period close{% endblock %}
+{% block content %}
+<h1>Period close</h1>
+<p class="sub">Closing through a date locks every entry dated on or before it, in the app and in Postgres.
+  Closes only move forward; corrections to a closed period are posted as reversing entries in an open one.</p>
+<div class="card" style="margin-bottom:16px">
+  <form method="post" class="filters" style="margin:0">{% csrf_token %}
+    <label>Close books through <input type="date" name="closed_through" required></label>
+    <label>Note <input name="note" placeholder="December month-end"></label>
+    <button>Close period</button>
+  </form>
+  <p class="muted" style="margin:8px 0 0;font-size:13px">Currently closed through: <strong>{{ closed_through|default:"nothing yet" }}</strong></p>
+</div>
+<div class="table-wrap"><table>
+  <tr><th>Closed through</th><th>Closed at</th><th>By</th><th>Note</th></tr>
+  {% for c in closes %}<tr><td>{{ c.closed_through }}</td><td>{{ c.closed_at|date:"Y-m-d H:i" }}</td><td>{{ c.closed_by }}</td><td class="muted">{{ c.note }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">No periods closed.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

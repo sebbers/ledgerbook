@@ -1,0 +1,8 @@
+{% extends "ledger/base.html" %}
+{% block title %}Trial balance{% endblock %}
+{% block content %}{% include "ledger/_report_tabs.html" %}
+<form class="filters" hx-get="{% url 'report-tb' %}" hx-target="#report" hx-push-url="true" hx-trigger="change">
+  <label>As of <input type="date" name="as_of" value="{{ as_of|date:'Y-m-d' }}"></label>
+</form>
+<div id="report">{% include "ledger/_trial_balance.html" %}</div>
+{% endblock %}

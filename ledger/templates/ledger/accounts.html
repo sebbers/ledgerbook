@@ -1,0 +1,18 @@
+{% extends "ledger/base.html" %}{% load ledger_tags %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+<h1>Chart of accounts</h1>
+<p class="sub">Balances in each account's normal direction as of {{ as_of }}.</p>
+<form class="filters" method="get"><label>As of <input type="date" name="as_of" value="{{ as_of|date:'Y-m-d' }}"></label><button>Update</button></form>
+<div class="table-wrap"><table>
+  <tr><th>Code</th><th>Name</th><th>Type</th><th>Normal</th><th class="num">Balance</th></tr>
+  {% for a, bal in rows %}
+  <tr>
+    <td><a href="{% url 'account-detail' a.code %}">{{ a.code }}</a></td>
+    <td>{{ a.name }} {% if a.is_contra %}<span class="pill warn">contra</span>{% endif %}{% if not a.is_active %} <span class="pill neg">inactive</span>{% endif %}</td>
+    <td>{{ a.get_type_display }}</td><td class="muted">{{ a.normal_balance }}</td>
+    <td class="num">{{ bal|money }}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% endblock %}
