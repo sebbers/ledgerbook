@@ -234,3 +234,11 @@ class TestReports:
     def test_defaults_to_today(self, api, db):
         for url in ("trial-balance", "income-statement", "balance-sheet"):
             assert api.get(f"/api/reports/{url}/").status_code == 200
+
+
+def test_money_field_round_trip():
+    from ledger.api import MoneyField
+
+    field = MoneyField()
+    assert field.to_internal_value("12.34") == 1234
+    assert field.to_representation(1234) == "12.34"

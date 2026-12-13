@@ -40,7 +40,7 @@ jobs:
       - name: Migrations are up to date
         run: uv run python manage.py makemigrations --check --dry-run
       - name: Tests
-        run: uv run pytest --create-db --cov --cov-report=term --cov-fail-under=95
+        run: uv run pytest --create-db --cov --cov-report=term --cov-fail-under=100
       - name: Seed smoke test
         run: |
           uv run python manage.py migrate

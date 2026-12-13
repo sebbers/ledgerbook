@@ -37,6 +37,7 @@ omit = ["*/migrations/*", "config/wsgi.py", "config/asgi.py"]
 
 [tool.coverage.report]
 show_missing = true
+fail_under = 100
 skip_covered = true
 
 [tool.ruff]

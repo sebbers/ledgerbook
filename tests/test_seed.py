@@ -56,3 +56,17 @@ def test_seed_creates_demo_login_when_asked(db, django_user_model):
     assert result.closed_through is None and result.reversals == 1
     user = django_user_model.objects.get(username="demo")
     assert user.check_password("demo") and user.is_superuser
+
+
+def test_seed_command_mentions_demo_login_in_debug(db, capsys, settings, monkeypatch):
+    import ledger.management.commands.seed_demo as cmd
+
+    settings.DEBUG = True
+    monkeypatch.setattr(cmd, "seed", lambda *a, **k: _FakeResult())
+    call_command("seed_demo", "--no-close")
+    assert "demo / demo" in capsys.readouterr().out
+
+
+class _FakeResult:
+    accounts_created = entries_created = entries_replayed = reversals = 0
+    closed_through = None

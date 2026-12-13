@@ -149,7 +149,7 @@ local development.
 ### Tests and checks
 
 ```bash
-uv run pytest --cov          # 171 tests against real Postgres, ~30s
+uv run pytest --cov          # 173 tests against real Postgres, ~30s, 100% coverage gate
 uv run ruff check . && uv run ruff format --check .
 uv run mypy .                # strict, with django-stubs and drf-stubs
 scripts/api_smoke.sh         # curl walkthrough of the API against a running, seeded server
